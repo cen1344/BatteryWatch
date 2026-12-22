@@ -2,8 +2,13 @@
 
 # BatteryWatch · 电池监控
 
+<<<<<<< HEAD
 **一个 78 KB 的便携版 Windows 电池监控小工具**
 **A 78 KB portable battery monitor for Windows**
+=======
+**一个便携版 Windows 电池监控小工具**
+**A portable battery monitor for Windows**
+>>>>>>> 02e82425aaa7f5ff83f0fadc2bb56876a62d0a4d
 
 [中文](#中文) &nbsp;|&nbsp; [English](#english)
 
