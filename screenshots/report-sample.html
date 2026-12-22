@@ -1,0 +1,41 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电池监控报告</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#222;font-family:'Segoe UI','Microsoft YaHei',sans-serif;font-size:14px}
+.wrap{max-width:980px;margin:0 auto;padding:26px 18px 34px}
+h1{font-size:22px;margin:0 0 6px;font-weight:600}
+.sub{color:#7a8089;font-size:12.5px;line-height:1.7}
+.card{background:#fff;border:1px solid #e6e8eb;border-radius:10px;padding:16px 18px;margin:14px 0}
+.card h2{font-size:14px;margin:0 0 12px;color:#0a7c6e;font-weight:600}
+.kv{display:flex;flex-wrap:wrap;gap:10px}
+.kv div{flex:1 1 130px;background:#fafbfc;border:1px solid #eef0f2;border-radius:8px;padding:9px 11px}
+.kv span{display:block;color:#8a9099;font-size:11.5px}
+.kv b{display:block;font-size:18px;margin-top:3px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:7px 4px;border-bottom:1px solid #f2f3f5}
+td.k{color:#7a8089;width:38%}
+tr:last-child td{border-bottom:none}
+ul{margin:4px 0 0 18px;padding:0;line-height:1.9;font-size:13px}
+.chartTitle{font-size:12.5px;color:#5a6068;margin-bottom:6px}
+.foot{color:#a0a5ad;font-size:11.5px;text-align:center;margin-top:20px}
+@media print{body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>电池监控报告</h1>
+<div class="sub">生成时间: 2026-12-22 20:34:30 &nbsp;·&nbsp; 计算机: DESKTOP-AM7SMSC &nbsp;·&nbsp; 机型: Dell Inc. Inspiron 7591 &nbsp;·&nbsp; 系统: Windows 10 Home China 22H2 (build 19045)</div>
+<div class="card"><h2>概要</h2><div class="kv"><div><span>健康度</span><b>100%</b></div><div><span>满充容量</span><b>99.0 Wh</b></div><div><span>设计容量</span><b>99.0 Wh</b></div><div><span>样本数</span><b>24</b></div><div><span>记录天数</span><b>0.4 小时</b></div><div><span>采样间隔</span><b>60 s</b></div></div><div class="sub" style="margin-top:10px">记录区间: 2026-12-22 20:13 → 2026-12-22 20:34</div></div>
+<div class="card"><h2>电池参数</h2><table><tr><td class="k">电池名称</td><td>DELL 5XJ28</td></tr><tr><td class="k">厂商</td><td>LGG-LGG8.33</td></tr><tr><td class="k">设计容量</td><td>99.0 Wh (98998 mWh)</td></tr><tr><td class="k">满充容量</td><td>99.0 Wh (98998 mWh)</td></tr><tr><td class="k">健康度</td><td>100%</td></tr><tr><td class="k">最高满充容量</td><td>99.0 Wh</td></tr><tr><td class="k">最低满充容量</td><td>99.0 Wh</td></tr><tr><td class="k">电压范围</td><td>12.26 – 12.70 V</td></tr><tr><td class="k">循环次数</td><td>未上报</td></tr></table></div>
+<div class="card"><h2>使用统计</h2><table><tr><td class="k">充电时长</td><td>21 min</td></tr><tr><td class="k">放电时长</td><td>0 min</td></tr><tr><td class="k">平均充电功率</td><td>34.8 W</td></tr><tr><td class="k">平均放电功率</td><td>-</td></tr><tr><td class="k">估算续航</td><td>-</td></tr></table></div>
+<div class="card"><h2>分析结论</h2><ul><li>电池健康度 100.0%，状态良好，正常使用即可。</li><li>满充容量长期等于设计容量（99.0 Wh），电量计可能尚未学习或为克隆 BMS，健康度仅供参考。</li></ul></div>
+<div class="card"><h2>趋势图</h2><div class="chartTitle">满充容量变化（Wh）</div><svg viewBox="0 0 920 240" width="100%" height="240" font-family="Segoe UI, Microsoft YaHei, sans-serif"><rect x="48" y="12" width="860" height="204" fill="#fbfcfd" stroke="#e6e8eb"/><line x1="48" y1="216.0" x2="908" y2="216.0" stroke="#dfe3e7"/><text x="42" y="219.5" text-anchor="end" font-size="10" fill="#8a9099">98.5</text><line x1="48" y1="165.0" x2="908" y2="165.0" stroke="#eef0f2"/><text x="42" y="168.5" text-anchor="end" font-size="10" fill="#8a9099">98.7</text><line x1="48" y1="114.0" x2="908" y2="114.0" stroke="#eef0f2"/><text x="42" y="117.5" text-anchor="end" font-size="10" fill="#8a9099">99.0</text><line x1="48" y1="63.0" x2="908" y2="63.0" stroke="#eef0f2"/><text x="42" y="66.5" text-anchor="end" font-size="10" fill="#8a9099">99.2</text><line x1="48" y1="12.0" x2="908" y2="12.0" stroke="#eef0f2"/><text x="42" y="15.5" text-anchor="end" font-size="10" fill="#8a9099">99.5</text><polyline fill="none" stroke="#e67e22" stroke-width="1.6" stroke-linejoin="round" points="48.0,114.0 54.8,114.0 94.9,114.0 99.0,114.0 120.1,114.0 160.9,114.0 201.8,114.0 242.6,114.0 324.2,114.0 365.1,114.0 405.9,114.0 446.7,114.0 487.5,114.0 528.3,114.0 569.2,114.0 631.1,114.0 665.1,114.0 701.2,114.0 724.3,114.0 765.1,114.0 805.9,114.0 846.8,114.0 904.6,114.0 908.0,114.0"/><text x="48" y="234" font-size="10" fill="#8a9099">12-22 20:13</text><text x="908" y="234" text-anchor="end" font-size="10" fill="#8a9099">12-22 20:34</text></svg><div class="chartTitle" style="margin-top:18px">电量变化（%，最近 48 小时）</div><svg viewBox="0 0 920 220" width="100%" height="220" font-family="Segoe UI, Microsoft YaHei, sans-serif"><rect x="48" y="12" width="860" height="184" fill="#fbfcfd" stroke="#e6e8eb"/><line x1="48" y1="196.0" x2="908" y2="196.0" stroke="#dfe3e7"/><text x="42" y="199.5" text-anchor="end" font-size="10" fill="#8a9099">0</text><line x1="48" y1="150.0" x2="908" y2="150.0" stroke="#eef0f2"/><text x="42" y="153.5" text-anchor="end" font-size="10" fill="#8a9099">25</text><line x1="48" y1="104.0" x2="908" y2="104.0" stroke="#eef0f2"/><text x="42" y="107.5" text-anchor="end" font-size="10" fill="#8a9099">50</text><line x1="48" y1="58.0" x2="908" y2="58.0" stroke="#eef0f2"/><text x="42" y="61.5" text-anchor="end" font-size="10" fill="#8a9099">75</text><line x1="48" y1="12.0" x2="908" y2="12.0" stroke="#eef0f2"/><text x="42" y="15.5" text-anchor="end" font-size="10" fill="#8a9099">100</text><polyline fill="none" stroke="#009688" stroke-width="1.6" stroke-linejoin="round" points="48.0,157.4 54.8,157.4 94.9,155.5 99.0,155.5 120.1,155.5 160.9,153.7 201.8,153.7 242.6,151.8 324.2,150.0 365.1,148.2 405.9,148.2 446.7,146.3 487.5,146.3 528.3,144.5 569.2,142.6 631.1,140.8 665.1,140.8 701.2,139.0 724.3,139.0 765.1,139.0 805.9,137.1 846.8,135.3 904.6,135.3 908.0,135.3"/><text x="48" y="214" font-size="10" fill="#8a9099">12-22 20:13</text><text x="908" y="214" text-anchor="end" font-size="10" fill="#8a9099">12-22 20:34</text></svg></div>
+<div class="foot">由 BatteryWatch v1.1.0 生成 · 数据文件 E:\Github\BatteryWatch\bin\Data\battery.csv</div>
+</div>
+</body>
+</html>

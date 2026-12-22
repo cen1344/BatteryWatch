@@ -1,0 +1,24 @@
+# 编译产物
+bin/
+obj/
+*.exe
+*.pdb
+
+# 例外：仓库里保留一份预编译的便携版，方便直接下载使用
+!dist/
+!dist/BatteryWatch.exe
+
+# 运行时数据与配置（每个人本地产生，不入库）
+Data/
+settings.ini
+*.csv
+!screenshots/
+
+# Visual Studio / Rider
+.vs/
+*.user
+.idea/
+
+# 报告样例
+*.html
+!screenshots/*.html
