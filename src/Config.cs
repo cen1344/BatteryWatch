@@ -12,6 +12,8 @@ namespace BatteryWatch
         public int DesignCapacity = 96900;
         public int Language;              // 0 = 中文，1 = English
         public string DataDir = "";
+        public int CheckHour = 9;         // 每日体检的整点（0–23）
+        public string LastCheck = "";     // 最近一次体检日期 yyyy-MM-dd
 
         public static Config Current = new Config();
         public static string Root = "";
@@ -121,6 +123,13 @@ namespace BatteryWatch
                         case "datadir":
                             c.DataDir = v;
                             break;
+                        case "checkhour":
+                            if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n >= 0 && n <= 23)
+                                c.CheckHour = n;
+                            break;
+                        case "lastcheck":
+                            c.LastCheck = v;
+                            break;
                     }
                 }
             }
@@ -138,6 +147,8 @@ namespace BatteryWatch
                 sb.AppendLine("design=" + DesignCapacity.ToString(CultureInfo.InvariantCulture));
                 sb.AppendLine("lang=" + Language.ToString(CultureInfo.InvariantCulture));
                 sb.AppendLine("datadir=" + DataDir);
+                sb.AppendLine("checkhour=" + CheckHour.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("lastcheck=" + LastCheck);
                 File.WriteAllText(SettingsPath, sb.ToString(), new UTF8Encoding(false));
             }
             catch { }

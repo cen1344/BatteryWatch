@@ -10,18 +10,23 @@ namespace BatteryWatch
     /// <summary>把记录导出成一份自包含的 HTML 报告（纯 CSS + 内联 SVG，不依赖网络）。</summary>
     internal static class Report
     {
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
 
         public static void Generate(string path)
         {
-            List<Sample> all = Store.Load(200000);
-            string html = Build(all);
+            Generate(path, DateTime.MinValue);
+        }
+
+        public static void Generate(string path, DateTime from)
+        {
+            List<Sample> all = Store.LoadSince(from, 500000);
+            string html = Build(all, from);
             string dir = Path.GetDirectoryName(Path.GetFullPath(path));
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
             File.WriteAllText(path, html, new UTF8Encoding(true));
         }
 
-        private static string Build(List<Sample> all)
+        private static string Build(List<Sample> all, DateTime cutFrom)
         {
             StringBuilder b = new StringBuilder();
             b.Append("<!DOCTYPE html>\n<html lang=\"").Append(Lang.Current == 1 ? "en" : "zh-CN").Append("\">\n<head>\n");
@@ -63,10 +68,14 @@ namespace BatteryWatch
             b.Append("</div>");
             b.Append("<div class=\"sub\" style=\"margin-top:10px\">").Append(Esc(Lang.T("report.period"))).Append(": ")
                 .Append(first.Time.ToString("yyyy-MM-dd HH:mm")).Append(" → ").Append(last.Time.ToString("yyyy-MM-dd HH:mm")).Append("</div>");
+            if (cutFrom != DateTime.MinValue)
+                b.Append("<div class=\"sub\">").Append(Esc(Lang.F("report.rangeNote", cutFrom.ToString("yyyy-MM-dd HH:mm")))).Append("</div>");
             b.Append("</div>\n");
 
             // ---------- 电池参数 ----------
             int minFcc = int.MaxValue, maxFcc = 0, minV = int.MaxValue, maxV = 0;
+            double minT = double.MaxValue, maxT = double.MinValue, sumT = 0;
+            int nT = 0;
             for (int i = 0; i < all.Count; i++)
             {
                 if (all[i].Full > 0)
@@ -79,6 +88,13 @@ namespace BatteryWatch
                     if (all[i].Voltage < minV) minV = all[i].Voltage;
                     if (all[i].Voltage > maxV) maxV = all[i].Voltage;
                 }
+                if (all[i].HasTemp)
+                {
+                    nT++;
+                    sumT += all[i].TempC;
+                    if (all[i].TempC < minT) minT = all[i].TempC;
+                    if (all[i].TempC > maxT) maxT = all[i].TempC;
+                }
             }
 
             b.Append("<div class=\"card\"><h2>").Append(Esc(Lang.T("report.params"))).Append("</h2><table>");
@@ -90,8 +106,13 @@ namespace BatteryWatch
             b.Append(Row(Lang.T("report.fccMax"), maxFcc > 0 ? F1(maxFcc / 1000.0) + " Wh" : "-"));
             b.Append(Row(Lang.T("report.fccMin"), minFcc != int.MaxValue ? F1(minFcc / 1000.0) + " Wh" : "-"));
             b.Append(Row(Lang.T("report.volt"), minV != int.MaxValue ? F2(minV / 1000.0) + " – " + F2(maxV / 1000.0) + " V" : "-"));
+            b.Append(Row(Lang.T("report.temp"), nT > 0 ? F1(minT) + " – " + F1(maxT) + " ℃" : Lang.T("report.na")));
+            b.Append(Row(Lang.T("report.tempAvg"), nT > 0 ? F1(sumT / nT) + " ℃" : Lang.T("report.na")));
             b.Append(Row(Lang.T("report.cycles"), Lang.T("report.na")));
             b.Append("</table></div>\n");
+
+            // ---------- 每日满充容量 ----------
+            b.Append(DailyCard(all));
 
             // ---------- 使用统计 ----------
             double chargeHours = 0, disHours = 0, chargeWh = 0, disWh = 0;
@@ -196,8 +217,62 @@ namespace BatteryWatch
             if (worstDrop > design * 0.05 / 1000.0)
                 list.Add(Lang.F("analysis.drop", worstDrop));
 
+            // 温度
+            double minT = double.MaxValue, maxT = double.MinValue;
+            int nT = 0;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (!all[i].HasTemp) continue;
+                nT++;
+                if (all[i].TempC < minT) minT = all[i].TempC;
+                if (all[i].TempC > maxT) maxT = all[i].TempC;
+            }
+            if (nT == 0) list.Add(Lang.T("analysis.temp.none"));
+            else if (maxT >= 45) list.Add(Lang.F("analysis.temp.high", maxT));
+            else if (nT >= 3) list.Add(Lang.F("analysis.temp.ok", minT, maxT));
+
             if (list.Count == 0) list.Add(Lang.T("analysis.none"));
             return list;
+        }
+
+        // ---------------- 每日满充容量 ----------------
+
+        private static string DailyCard(List<Sample> all)
+        {
+            SortedDictionary<string, double[]> d = new SortedDictionary<string, double[]>(StringComparer.Ordinal);
+            for (int i = 0; i < all.Count; i++)
+            {
+                Sample s = all[i];
+                if (s.Full <= 0) continue;
+                string key = s.Time.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                double[] a;
+                if (!d.TryGetValue(key, out a))
+                {
+                    a = new double[] { 0, 0, double.MaxValue };
+                    d[key] = a;
+                }
+                double wh = s.Full / 1000.0;
+                a[0]++;
+                a[1] += wh;
+                if (wh < a[2]) a[2] = wh;
+            }
+            if (d.Count == 0) return "";
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("<div class=\"card\"><h2>").Append(Esc(Lang.T("report.daily"))).Append("</h2><table class=\"daily\">");
+            sb.Append("<tr><td>").Append(Esc(Lang.T("report.dailyDate"))).Append("</td><td><b>")
+              .Append(Esc(Lang.T("report.dailyAvg"))).Append("</b></td><td><b>")
+              .Append(Esc(Lang.T("report.dailyMin"))).Append("</b></td><td><b>")
+              .Append(Esc(Lang.T("report.dailyN"))).Append("</b></td></tr>");
+            foreach (KeyValuePair<string, double[]> kv in d)
+            {
+                double[] a = kv.Value;
+                sb.Append("<tr><td>").Append(kv.Key).Append("</td><td>")
+                  .Append(F1(a[1] / a[0])).Append("</td><td>").Append(F1(a[2])).Append("</td><td>")
+                  .Append(((int)a[0]).ToString(CultureInfo.InvariantCulture)).Append("</td></tr>");
+            }
+            sb.Append("</table></div>\n");
+            return sb.ToString();
         }
 
         // ---------------- SVG 折线 ----------------
@@ -320,8 +395,9 @@ namespace BatteryWatch
                 ManagementObjectSearcher se = new ManagementObjectSearcher(
                     "SELECT Manufacturer,Model FROM Win32_ComputerSystem");
                 using (se)
+                using (ManagementObjectCollection col = se.Get())
                 {
-                    foreach (ManagementObject mo in se.Get())
+                    foreach (ManagementObject mo in col)
                     {
                         using (mo)
                         {
@@ -342,8 +418,9 @@ namespace BatteryWatch
                 ManagementObjectSearcher se = new ManagementObjectSearcher(
                     "root\\wmi", "SELECT " + name + " FROM BatteryStaticData");
                 using (se)
+                using (ManagementObjectCollection col = se.Get())
                 {
-                    foreach (ManagementObject mo in se.Get())
+                    foreach (ManagementObject mo in col)
                     {
                         using (mo)
                         {
@@ -401,6 +478,7 @@ namespace BatteryWatch
                 "table{width:100%;border-collapse:collapse;font-size:13px}\n" +
                 "td{padding:7px 4px;border-bottom:1px solid #f2f3f5}\n" +
                 "td.k{color:#7a8089;width:38%}\n" +
+                "table.daily td:first-child{color:#7a8089;width:30%}\n" +
                 "tr:last-child td{border-bottom:none}\n" +
                 "ul{margin:4px 0 0 18px;padding:0;line-height:1.9;font-size:13px}\n" +
                 ".chartTitle{font-size:12.5px;color:#5a6068;margin-bottom:6px}\n" +

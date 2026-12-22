@@ -170,6 +170,54 @@ namespace BatteryWatch
             Zh["analysis.drop"] = "满充容量在 24 小时内最大下降 {0:0.0} Wh，属于异常衰减，建议复测。";
             En["analysis.drop"] = "Full capacity dropped {0:0.0} Wh within 24 h — abnormal.";
             Zh["analysis.none"] = "未发现明显异常。"; En["analysis.none"] = "No obvious anomaly detected.";
+
+            // ---------- v1.2：温度 / 范围 / 体检 ----------
+            Zh["stat.temp"] = "温度"; En["stat.temp"] = "Temp";
+            Zh["col.temp"] = "温度℃"; En["col.temp"] = "Temp ℃";
+            Zh["lbl.range"] = "导出范围"; En["lbl.range"] = "Range";
+            Zh["range.all"] = "全部数据"; En["range.all"] = "All data";
+            Zh["range.today"] = "今天"; En["range.today"] = "Today";
+            Zh["range.week"] = "近 7 天"; En["range.week"] = "Last 7 days";
+            Zh["range.month"] = "近 30 天"; En["range.month"] = "Last 30 days";
+            Zh["lbl.checkHour"] = "每日体检"; En["lbl.checkHour"] = "Daily check";
+            Zh["lbl.checkHourUnit"] = "点"; En["lbl.checkHourUnit"] = "h";
+            Zh["btn.checkNow"] = "立即体检"; En["btn.checkNow"] = "Check now";
+            Zh["report.temp"] = "温度范围"; En["report.temp"] = "Temperature range";
+            Zh["report.tempAvg"] = "平均温度"; En["report.tempAvg"] = "Avg temperature";
+            Zh["report.daily"] = "每日满充容量"; En["report.daily"] = "Daily full capacity";
+            Zh["report.dailyDate"] = "日期"; En["report.dailyDate"] = "Date";
+            Zh["report.dailyN"] = "样本"; En["report.dailyN"] = "Samples";
+            Zh["report.dailyAvg"] = "平均 (Wh)"; En["report.dailyAvg"] = "Avg (Wh)";
+            Zh["report.dailyMin"] = "最低 (Wh)"; En["report.dailyMin"] = "Min (Wh)";
+            Zh["report.rangeNote"] = "仅统计 {0} 之后的数据。"; En["report.rangeNote"] = "Only samples after {0} are included.";
+            Zh["analysis.temp.none"] = "电池未上报温度（部分第三方电池没有温控线），温度项无法参与判断。";
+            En["analysis.temp.none"] = "Temperature is not reported by this battery (third-party packs often omit the sensor).";
+            Zh["analysis.temp.high"] = "电池温度最高 {0:0.0} ℃，偏高，注意散热并避免边充边跑满载。";
+            En["analysis.temp.high"] = "Peak temperature {0:0.0} ℃ — high, improve cooling and avoid heavy load while charging.";
+            Zh["analysis.temp.ok"] = "温度在 {0:0.0}–{1:0.0} ℃ 之间，属正常范围。";
+            En["analysis.temp.ok"] = "Temperature stayed within {0:0.0}–{1:0.0} ℃ — normal.";
+            Zh["balloon.jumpTitle"] = "电量跳变提醒";
+            En["balloon.jumpTitle"] = "Battery level jump";
+            Zh["balloon.jump"] = "电量在 {2} 分钟内从 {0}% 变为 {1}%，电量计可能不准。";
+            En["balloon.jump"] = "Level moved {0}% → {1}% within {2} min — the gauge may be inaccurate.";
+            Zh["balloon.checkTitle"] = "电池每日体检";
+            En["balloon.checkTitle"] = "Daily battery check";
+            Zh["balloon.anomaly"] = "发现异常：{0}";
+            En["balloon.anomaly"] = "Anomaly detected: {0}";
+            Zh["balloon.ok"] = "体检完成，未发现异常。";
+            En["balloon.ok"] = "Check finished, no anomaly found.";
+            Zh["msg.writeFail"] = "写入记录失败：{0}\r\n请确认数据目录未被占用或设为只读。";
+            En["msg.writeFail"] = "Failed to write a sample: {0}\r\nCheck that the data folder is not locked or read-only.";
+            Zh["tray.tip"] = "{0}% · {1:0.0} W"; En["tray.tip"] = "{0}% · {1:0.0} W";
+            Zh["anomaly.none"] = "无异常"; En["anomaly.none"] = "No anomaly";
+            Zh["anomaly.health"] = "健康度 {0:0.0}% 偏低";
+            En["anomaly.health"] = "health {0:0.0}% is low";
+            Zh["anomaly.jump"] = "电量跳变 {0}% → {1}%";
+            En["anomaly.jump"] = "level jump {0}% → {1}%";
+            Zh["anomaly.drop"] = "24 小时满充容量下降 {0:0.0} Wh";
+            En["anomaly.drop"] = "full capacity fell {0:0.0} Wh in 24 h";
+            Zh["anomaly.temp"] = "温度 {0:0.0} ℃ 异常";
+            En["anomaly.temp"] = "temperature {0:0.0} ℃ is abnormal";
         }
     }
 }

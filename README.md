@@ -2,8 +2,8 @@
 
 # BatteryWatch · 电池监控
 
-**一个 62 KB 的便携版 Windows 电池监控小工具**
-**A 62 KB portable battery monitor for Windows**
+**一个 78 KB 的便携版 Windows 电池监控小工具**
+**A 78 KB portable battery monitor for Windows**
 
 [中文](#中文) &nbsp;|&nbsp; [English](#english)
 
@@ -23,25 +23,29 @@ BatteryWatch 是一个**单文件、免安装、极轻量**的 Windows 电池监
 
 ### 特点
 
-- **轻**：exe 约 62 KB，私有内存约 35 MB，空闲 CPU 接近 0（每 60 秒读一次 WMI）
+- **轻**：exe 约 78 KB，私有内存约 40 MB，60 秒采样时 CPU 占用 <0.5%
 - **免安装**：Win10/11 自带 .NET Framework 4.x 即可运行，无第三方依赖、无运行时安装包
 - **便携**：程序放哪数据就放哪，整个文件夹复制到别的电脑继续用
 - **双语**：界面、图表、托盘菜单、HTML 报告全部支持 中文 / English 即时切换
 - **关窗不停**：点 × 只是收进托盘，后台继续记录；真正退出用托盘右键菜单
-- **能导出**：CSV 全量副本 + 自包含 HTML 报告（概要 / 参数 / 使用统计 / 自动分析 / 趋势曲线）
+- **会说话**：电量跳变、每日体检异常都会弹托盘提醒，托盘图标本身也随电量变色
+- **能导出**：CSV（可选时间范围）+ 自包含 HTML 报告（概要 / 参数 / 每日容量 / 使用统计 / 自动分析 / 趋势曲线）
 
 ### 功能一览
 
 | 功能 | 说明 |
 | --- | --- |
-| 实时监控 | 电量 %、充电/放电状态、功率 W、电压 V、剩余/满充/设计容量、健康度、预计充满或可用时间 |
-| 双曲线图 | 上：最近 24 小时电量曲线；下：最近 14 天满充容量曲线（观察电量计学习过程） |
-| 记录表 | 最近 200 条样本，倒序显示 |
+| 实时监控 | 电量 %、充电/放电状态、功率 W、电压 V、剩余/满充/设计容量、健康度、温度、预计充满或可用时间 |
+| 双曲线图 | 上：最近 24 小时电量曲线；下：最近 14 天满充容量曲线（观察电量计学习过程）；绘制前按窗口宽度抽稀，数据再多也不卡 |
+| 记录表 | 最近 200 条样本，倒序显示，刷新时保持滚动位置 |
+| 托盘图标 | 按电量变色（绿 / 橙 / 红），充电时加闪电，体检异常时右上角加红色「!」 |
+| 电量跳变提醒 | 15 分钟内变化 ≥ 8% 弹一次提醒（30 分钟内不重复），用于发现电量计失准 |
+| 每日体检 | 每天到设定时刻做一次自检（健康度 / 跳变 / 24 小时容量下降 / 温度），异常才升级为感叹号图标 |
 | CSV 记录 | 全程追加写入 UTF-8 BOM 的 CSV，Excel 直接打开不乱码 |
-| 导出 CSV | 另存一份完整数据副本 |
-| 导出报告 | 生成自包含 HTML：概要、电池参数、使用统计、自动分析结论、两张内联 SVG 曲线 |
-| 托盘常驻 | 关闭窗口只隐藏；右键菜单：显示界面 / 立即记录 / 导出 / 退出 |
-| 可调参数 | 采样间隔 5–3600 秒；开机自启（写 HKCU 的 Run 项，无需管理员） |
+| 导出 CSV | 另存一份数据副本，可选范围：全部 / 今天 / 近 7 天 / 近 30 天 |
+| 导出报告 | 自包含 HTML：概要、电池参数（含温度）、每日平均/最低满充容量、使用统计、自动分析结论、两张内联 SVG 曲线 |
+| 窗口自适应 | 初始尺寸按屏幕工作区计算，底部设置栏与按钮行自动换行，窄窗口不裁切控件 |
+| 可调参数 | 采样间隔 5–3600 秒；每日体检时刻 0–23 时；开机自启（写 HKCU 的 Run 项，无需管理员） |
 
 ### 快速开始
 
@@ -74,18 +78,21 @@ interval=60                                    # 采样间隔（秒）
 design=98998                                   # 设计容量（mWh），首次运行自动读取
 lang=0                                         # 0 = 中文，1 = English
 datadir=C:\path\to\Data                        # 数据目录，可自定义
+checkhour=9                                    # 每日体检的整点（0–23）
+lastcheck=2026-12-22                           # 最近一次体检日期（程序自己写）
 ```
 
 ### CSV 字段
 
 ```
-time,percent,source,state,remaining_mWh,full_mWh,design_mWh,rate_mW,voltage_mV,health_pct
-2026-12-22 20:29:13,31,AC,CHG,30500,98998,98998,34900,12600,100.0
+time,percent,source,state,remaining_mWh,full_mWh,design_mWh,rate_mW,voltage_mV,health_pct,temp_c
+2026-12-22 20:29:13,31,AC,CHG,30500,98998,98998,34900,12600,100.0,25.4
 ```
 
 - `source`：`AC` 市电 / `BAT` 电池
 - `state`：`CHG` 充电中、`FULL` 已充满、`DIS` 放电中、`AC` 接电源但未充未放、`IDLE` 待机
 - `rate_mW`：正数充电、负数放电
+- `temp_c`：电池温度（℃），电池不上报温度时留空；旧版 10 列文件仍可正常读取
 - 旧版本写入的中文状态词（交流 / 充电中 / 已充满）也兼容读取
 
 ### 编译
@@ -103,12 +110,12 @@ powershell -ExecutionPolicy Bypass -File build.ps1 -OutDir D:\portable\BatteryWa
 ### 源码结构
 
 ```
-src\Program.cs     入口、单实例、命令行参数、托盘图标
-src\MainForm.cs    主窗口、托盘菜单、双语切换、导出
-src\ChartPanel.cs  GDI+ 手绘双曲线（无图表库）
-src\Report.cs      HTML 报告生成（内联 CSS + SVG）
-src\Battery.cs     WMI / GetSystemPowerStatus 读取电池
-src\Store.cs       CSV 追加、读取、状态码
+src\Program.cs     入口、单实例、命令行参数、托盘图标（按电量现画）
+src\MainForm.cs    主窗口、托盘菜单、双语切换、导出、每日体检、跳变提醒
+src\ChartPanel.cs  GDI+ 手绘双曲线（无图表库，按宽度抽稀）
+src\Report.cs      HTML 报告生成（内联 CSS + SVG，含每日满充容量表）
+src\Battery.cs     WMI / GetSystemPowerStatus 读取电池（含温度）
+src\Store.cs       CSV 追加（带重试）、尾部读取、行数缓存、按范围导出
 src\Config.cs      便携目录、settings.ini、旧数据迁移
 src\Lang.cs        中英文文案表
 assets\app.ico     图标
@@ -121,14 +128,22 @@ assets\app.ico     图标
 新换的第三方电池，刚装上时 Windows 通常读到「满充容量 = 设计容量、健康度 100%」，这**不代表电池真的全新无损**，而是 BMS 电量计还没学习。建议：
 
 1. 正常充放电使用 1–3 个完整循环（充满 → 用到较低电量 → 再充满）；
-2. 保持记录，观察报告里「满充容量变化」曲线是否从设计容量逐步回落到真实值；
+2. 保持记录，观察报告里「满充容量变化」曲线与「每日满充容量」表是否从设计容量逐步回落到真实值；
 3. 若长期停在设计容量、且电量出现大幅跳变（如 90% → 60%），说明电量计数据不可信或为克隆 BMS，健康度仅供参考。
+4. 多数第三方电池不上报温度（WMI 没有 `Temperature` 属性），界面和报告会显示「—」或「未上报」，属正常现象。
 
 ### 已知限制
 
 - 仅 Windows（Win7 及以上，建议 Win10/11）
 - 循环次数依赖电池固件上报 `BatteryCycles`，多数第三方电池不上报，报告显示「未上报」
+- 温度依赖固件在 `BatteryStatus` 中提供 `Temperature`；不提供时程序连续 3 次读不到就不再查询，避免浪费 CPU
 - 采样间隔最小 5 秒，不建议设得过小，避免频繁唤醒磁盘
+
+### 更新日志
+
+- **v1.2.0**：新增温度采集与展示、电量跳变提醒、托盘图标随电量/充电/异常变化、导出时间范围、报告「每日平均/最低满充容量」表、每日体检（时刻可设）；窗口尺寸按屏幕自适应、底部控件自动换行；修复 ToolTip / 托盘菜单 / WMI 集合未释放、写入失败静默丢数据、启动重复读盘等问题；界面刷新改为尾部读取 + 行数缓存
+- **v1.1.0**：多文件工程化重构，双语、可自定义数据目录、HTML 报告、便携运行
+- **v1.0.0**：首版单文件工具
 
 ### License
 
@@ -146,25 +161,29 @@ Its most practical use: **log full charge capacity over weeks after replacing a 
 
 ### Highlights
 
-- **Light**: ~62 KB exe, ~35 MB private memory, near-zero idle CPU (one WMI read per 60 s)
+- **Light**: ~78 KB exe, ~40 MB private memory, well under 0.5% CPU at a 60 s interval
 - **No install**: runs on the .NET Framework 4.x that ships with Win10/11; no third-party libraries
 - **Portable**: data lives next to the exe; copy the folder to another PC and keep going
 - **Bilingual**: UI, charts, tray menu and the HTML report switch instantly between 中文 and English
 - **Closing ≠ quitting**: the × button hides it to the tray and recording continues; exit from the tray menu
-- **Exports**: a full CSV copy plus a self-contained HTML report (summary / battery / usage / analysis / trends)
+- **It talks back**: sudden level jumps and daily-check anomalies raise tray notifications, and the tray icon itself changes with the charge level
+- **Exports**: CSV (optionally time-filtered) plus a self-contained HTML report (summary / battery / daily capacity / usage / analysis / trends)
 
 ### Features
 
 | Feature | Description |
 | --- | --- |
-| Live readings | Charge %, charging/discharging state, power W, voltage V, remaining/full/design capacity, health, time to full or empty |
-| Two charts | Top: charge level for the last 24 h. Bottom: full charge capacity for the last 14 days (gauge learning) |
-| Sample table | Latest 200 samples, newest first |
+| Live readings | Charge %, state, power W, voltage V, remaining/full/design capacity, health, temperature, time to full or empty |
+| Two charts | Top: charge level for the last 24 h. Bottom: full charge capacity for the last 14 days. Decimated to the window width, so large logs stay smooth |
+| Sample table | Latest 200 samples, newest first; keeps the scroll position on refresh |
+| Tray icon | Colour by level (green / amber / red), a bolt while charging, a red "!" badge when the daily check finds an anomaly |
+| Level-jump alert | One notification when the level moves ≥ 8% within 15 min (max one per 30 min) — catches a drifting fuel gauge |
+| Daily check | Once a day at a configurable hour: health, jumps, 24 h capacity drop, temperature |
 | CSV logging | Append-only UTF-8 (BOM) CSV, opens cleanly in Excel |
-| Export CSV | Save a full copy of the data |
-| Export report | Self-contained HTML: summary, battery parameters, usage stats, automatic analysis, two inline SVG charts |
-| Tray resident | Close to tray; right-click menu: show / sample now / export / exit |
-| Configurable | Interval 5–3600 s; optional start with Windows (HKCU Run key, no admin) |
+| Export CSV | Save a copy, filtered by all / today / last 7 days / last 30 days |
+| Export report | Self-contained HTML: summary, battery parameters (incl. temperature), daily average/min full capacity, usage stats, automatic analysis, two inline SVG charts |
+| Responsive layout | Initial size follows the screen work area; the settings and action rows wrap instead of clipping |
+| Configurable | Interval 5–3600 s; daily-check hour 0–23; optional start with Windows (HKCU Run key, no admin) |
 
 ### Quick start
 
@@ -197,18 +216,21 @@ interval=60                                    # sampling interval in seconds
 design=98998                                   # design capacity in mWh, auto-detected on first run
 lang=0                                         # 0 = Chinese, 1 = English
 datadir=C:\path\to\Data                        # data folder, user configurable
+checkhour=9                                    # hour of the daily check (0–23)
+lastcheck=2026-12-22                           # date of the last check (written by the app)
 ```
 
 ### CSV format
 
 ```
-time,percent,source,state,remaining_mWh,full_mWh,design_mWh,rate_mW,voltage_mV,health_pct
-2026-12-22 20:29:13,31,AC,CHG,30500,98998,98998,34900,12600,100.0
+time,percent,source,state,remaining_mWh,full_mWh,design_mWh,rate_mW,voltage_mV,health_pct,temp_c
+2026-12-22 20:29:13,31,AC,CHG,30500,98998,98998,34900,12600,100.0,25.4
 ```
 
 - `source`: `AC` on mains / `BAT` on battery
 - `state`: `CHG` charging, `FULL` fully charged, `DIS` discharging, `AC` on mains but idle, `IDLE` no activity
 - `rate_mW`: positive while charging, negative while discharging
+- `temp_c`: battery temperature in °C, empty when the pack does not report it; older 10-column files still parse
 - Chinese state words written by older builds (交流 / 充电中 / 已充满) are still parsed
 
 ### Build
@@ -226,12 +248,12 @@ Output: `bin\BatteryWatch.exe`.
 ### Project layout
 
 ```
-src\Program.cs     entry point, single instance, CLI switches, tray icon
-src\MainForm.cs    main window, tray menu, language switching, exports
-src\ChartPanel.cs  hand-drawn twin charts with GDI+ (no chart library)
-src\Report.cs      HTML report generator (inline CSS + SVG)
-src\Battery.cs     battery readings via WMI / GetSystemPowerStatus
-src\Store.cs       CSV append, load, state codes
+src\Program.cs     entry point, single instance, CLI switches, dynamically drawn tray icon
+src\MainForm.cs    main window, tray menu, language switching, exports, daily check, jump alert
+src\ChartPanel.cs  hand-drawn twin charts with GDI+ (no chart library, width-based decimation)
+src\Report.cs      HTML report generator (inline CSS + SVG, daily capacity table)
+src\Battery.cs     battery readings via WMI / GetSystemPowerStatus (incl. temperature)
+src\Store.cs       CSV append with retry, tail reader, row-count cache, ranged export
 src\Config.cs      portable paths, settings.ini, data migration
 src\Lang.cs        Chinese/English string table
 assets\app.ico     icon
@@ -244,14 +266,22 @@ Stack: C# 5 / .NET Framework 4.x, zero dependencies; `System.Drawing` for drawin
 A freshly installed aftermarket pack usually reports **full charge capacity = design capacity, health 100%**. That does not mean the pack is genuinely new and healthy — it means the BMS fuel gauge has not learned the pack yet. Recommended:
 
 1. Run 1–3 full cycles (charge full → discharge to a low level → charge full again);
-2. Keep logging and watch whether the "full charge capacity" curve in the report drifts down from the design value to the real one;
+2. Keep logging and watch whether the "full charge capacity" curve and the daily capacity table drift down from the design value to the real one;
 3. If it stays pinned at design capacity while the level jumps abruptly (e.g. 90% → 60%), the gauge is unreliable or a cloned BMS — treat the reported health as indicative only.
+4. Most third-party packs do not report temperature (no `Temperature` property in WMI). The UI and the report then show "—" / "not reported", which is normal.
 
 ### Limitations
 
 - Windows only (Win7+, Win10/11 recommended)
 - Cycle count depends on the firmware exposing `BatteryCycles`; most third-party packs do not, so the report shows "not reported"
+- Temperature depends on the firmware providing `Temperature` in `BatteryStatus`; after three failed reads the app stops querying it to save CPU
 - Minimum interval is 5 s — do not set it too low, it just wakes the disk for nothing
+
+### Changelog
+
+- **v1.2.0**: temperature logging, level-jump alerts, tray icon reflecting level/charging/anomaly, time-ranged export, daily average/min capacity table in the report, daily check with configurable hour; responsive window sizing and wrapping footer controls; fixed leaked ToolTips / tray menu / WMI collections, silent data loss on write failure, duplicate startup load; UI refresh now reads only the file tail and caches the row count
+- **v1.1.0**: multi-file project, bilingual UI, configurable data folder, HTML report, portable layout
+- **v1.0.0**: first single-file release
 
 ### License
 

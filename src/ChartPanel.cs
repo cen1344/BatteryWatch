@@ -59,6 +59,18 @@ namespace BatteryWatch
                 g.DrawLine(p, r.Left, y, r.Right, y);
         }
 
+        /// <summary>按步长抽稀：像素级宽度最多 2 个点，绘制开销与数据量脱钩。</summary>
+        private static List<PointF> Downsample(List<PointF> pts, int max)
+        {
+            int n = pts.Count;
+            if (n <= max) return pts;
+            int step = (int)Math.Ceiling(n / (double)max);
+            List<PointF> o = new List<PointF>(max + 2);
+            for (int i = 0; i < n; i += step) o.Add(pts[i]);
+            if (o.Count == 0 || o[o.Count - 1] != pts[n - 1]) o.Add(pts[n - 1]);
+            return o;
+        }
+
         private void DrawPercent(Graphics g, Rectangle r)
         {
             DrawTitle(g, Lang.T("chart.percent"), r);
@@ -94,6 +106,7 @@ namespace BatteryWatch
             }
             else
             {
+                pts = Downsample(pts, Math.Max(400, r.Width * 2));
                 using (Pen p = new Pen(Color.FromArgb(0, 150, 136), 1.6f))
                     g.DrawLines(p, pts.ToArray());
             }
@@ -164,6 +177,7 @@ namespace BatteryWatch
             }
             else
             {
+                line = Downsample(line, Math.Max(400, r.Width * 2));
                 using (Pen p = new Pen(Color.FromArgb(230, 126, 34), 1.6f))
                     g.DrawLines(p, line.ToArray());
             }
