@@ -14,6 +14,7 @@ namespace BatteryWatch
         public string DataDir = "";
         public int CheckHour = 9;         // 每日体检的整点（0–23）
         public string LastCheck = "";     // 最近一次体检日期 yyyy-MM-dd
+        public bool CheckEnabled = true;  // 每日体检开关
 
         public static Config Current = new Config();
         public static string Root = "";
@@ -130,6 +131,10 @@ namespace BatteryWatch
                         case "lastcheck":
                             c.LastCheck = v;
                             break;
+                        case "checkenabled":
+                            if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n))
+                                c.CheckEnabled = n != 0;
+                            break;
                     }
                 }
             }
@@ -148,6 +153,7 @@ namespace BatteryWatch
                 sb.AppendLine("lang=" + Language.ToString(CultureInfo.InvariantCulture));
                 sb.AppendLine("datadir=" + DataDir);
                 sb.AppendLine("checkhour=" + CheckHour.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("checkenabled=" + (CheckEnabled ? "1" : "0"));
                 sb.AppendLine("lastcheck=" + LastCheck);
                 File.WriteAllText(SettingsPath, sb.ToString(), new UTF8Encoding(false));
             }

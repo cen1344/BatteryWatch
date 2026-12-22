@@ -2,13 +2,8 @@
 
 # BatteryWatch · 电池监控
 
-<<<<<<< HEAD
-**一个 78 KB 的便携版 Windows 电池监控小工具**
-**A 78 KB portable battery monitor for Windows**
-=======
-**一个便携版 Windows 电池监控小工具**
-**A portable battery monitor for Windows**
->>>>>>> 02e82425aaa7f5ff83f0fadc2bb56876a62d0a4d
+**一个超小体积、免安装的 Windows 电池监控小工具**
+**A tiny, portable battery monitor for Windows**
 
 [中文](#中文) &nbsp;|&nbsp; [English](#english)
 
@@ -26,10 +21,20 @@ BatteryWatch 是一个**单文件、免安装、极轻量**的 Windows 电池监
 
 它最实用的场景：**换过电池（尤其是第三方电池）之后长期记录满充容量**，用来判断电量计有没有完成学习、电池是否虚标。
 
+### 为什么会有这个软件
+
+说白了：**换不起原装电池**。
+
+原厂电池报价太贵，最后买的是第三方电池。而第三方电池的所有参数都靠它自己的 BMS 报：满充容量可能一上来就等于设计容量（典型的虚标），电量百分比能在几分钟里从 60% 掉到 20%，温度、循环次数干脆不报。日常用着心里没底 —— 万一它哪天鼓包、发烫，我至少想提前看到点征兆，而不是某天突然闻到焦味。
+
+所以就写了这个小工具：常驻托盘，按间隔把电量、功率、电压、满充容量、温度一条条记到 CSV，需要时导出一份带趋势和自动分析的 HTML 报告。**它不能阻止电池坏掉，也不能保证第三方电池安全**——该做的还是别把电用到底、别在床上充一整夜、发现鼓包或异常发烫立刻停用送修——但至少能让我看清这块电池是在变好，还是在慢慢变坏。
+
+如果你也是因为同样的原因在用第三方电池，这个工具应该正好对上你的需求。
+
 ### 特点
 
-- **轻**：exe 约 78 KB，私有内存约 40 MB，60 秒采样时 CPU 占用 <0.5%
-- **免安装**：Win10/11 自带 .NET Framework 4.x 即可运行，无第三方依赖、无运行时安装包
+- **超小体积**：单个 exe，免安装、无运行时依赖；私有内存约 40 MB，60 秒采样时 CPU 占用 <0.5%
+- **运行简单**：双击就能跑，界面只有一屏，托盘常驻；Win10/11 自带的 .NET Framework 4.x 即可运行，无第三方库
 - **便携**：程序放哪数据就放哪，整个文件夹复制到别的电脑继续用
 - **双语**：界面、图表、托盘菜单、HTML 报告全部支持 中文 / English 即时切换
 - **关窗不停**：点 × 只是收进托盘，后台继续记录；真正退出用托盘右键菜单
@@ -45,7 +50,7 @@ BatteryWatch 是一个**单文件、免安装、极轻量**的 Windows 电池监
 | 记录表 | 最近 200 条样本，倒序显示，刷新时保持滚动位置 |
 | 托盘图标 | 按电量变色（绿 / 橙 / 红），充电时加闪电，体检异常时右上角加红色「!」 |
 | 电量跳变提醒 | 15 分钟内变化 ≥ 8% 弹一次提醒（30 分钟内不重复），用于发现电量计失准 |
-| 每日体检 | 每天到设定时刻做一次自检（健康度 / 跳变 / 24 小时容量下降 / 温度），异常才升级为感叹号图标 |
+| 每日体检 | 可一键开关；开启后每天到设定时刻做一次自检（健康度 / 跳变 / 24 小时容量下降 / 温度），异常才升级为感叹号图标 |
 | CSV 记录 | 全程追加写入 UTF-8 BOM 的 CSV，Excel 直接打开不乱码 |
 | 导出 CSV | 另存一份数据副本，可选范围：全部 / 今天 / 近 7 天 / 近 30 天 |
 | 导出报告 | 自包含 HTML：概要、电池参数（含温度）、每日平均/最低满充容量、使用统计、自动分析结论、两张内联 SVG 曲线 |
@@ -84,6 +89,7 @@ design=98998                                   # 设计容量（mWh），首次�
 lang=0                                         # 0 = 中文，1 = English
 datadir=C:\path\to\Data                        # 数据目录，可自定义
 checkhour=9                                    # 每日体检的整点（0–23）
+checkenabled=1                                 # 每日体检开关：1 开 / 0 关
 lastcheck=2026-12-22                           # 最近一次体检日期（程序自己写）
 ```
 
@@ -146,7 +152,7 @@ assets\app.ico     图标
 
 ### 更新日志
 
-- **v1.2.0**：新增温度采集与展示、电量跳变提醒、托盘图标随电量/充电/异常变化、导出时间范围、报告「每日平均/最低满充容量」表、每日体检（时刻可设）；窗口尺寸按屏幕自适应、底部控件自动换行；修复 ToolTip / 托盘菜单 / WMI 集合未释放、写入失败静默丢数据、启动重复读盘等问题；界面刷新改为尾部读取 + 行数缓存
+- **v1.2.0**：新增温度采集与展示、电量跳变提醒、托盘图标随电量/充电/异常变化、导出时间范围、报告「每日平均/最低满充容量」表、可开关的每日体检（时刻可设）；窗口尺寸按屏幕自适应、底部控件自动换行；修复 ToolTip / 托盘菜单 / WMI 集合未释放、写入失败静默丢数据、启动重复读盘、点两次 × 才能收进托盘等问题；界面刷新改为尾部读取 + 行数缓存
 - **v1.1.0**：多文件工程化重构，双语、可自定义数据目录、HTML 报告、便携运行
 - **v1.0.0**：首版单文件工具
 
@@ -164,10 +170,20 @@ BatteryWatch is a **single-file, install-free, ultra-light** battery monitor for
 
 Its most practical use: **log full charge capacity over weeks after replacing a battery** (especially a third-party one) to see whether the fuel gauge has learned the real capacity, or whether the pack is over-rated.
 
+### Why this exists
+
+Because I couldn't afford the OEM pack.
+
+The original battery was far too expensive, so I ended up with a third-party one. Everything about such a pack comes from its own BMS: full charge capacity often equals design capacity from day one (a textbook over-rating), the percentage can drop from 60% to 20% within minutes, and temperature or cycle count is simply not reported. That leaves you guessing — and if the pack ever starts swelling or running hot, I'd rather see the warning signs early than notice a burning smell one day.
+
+So this little tool exists: it lives in the tray, logs charge level, power, voltage, full capacity and temperature to a CSV, and exports an HTML report with trends and automatic analysis. **It cannot stop a battery from failing, and it is not a safety guarantee** — still avoid full discharges, don't charge overnight on a bed, and stop using the pack immediately if it swells or gets unusually hot — but it does tell me whether this battery is settling in or slowly going bad.
+
+If you ended up on a third-party pack for the same reason, this tool is probably for you.
+
 ### Highlights
 
-- **Light**: ~78 KB exe, ~40 MB private memory, well under 0.5% CPU at a 60 s interval
-- **No install**: runs on the .NET Framework 4.x that ships with Win10/11; no third-party libraries
+- **Tiny footprint**: one small exe, no installer, no runtime to install; ~40 MB private memory, well under 0.5% CPU at a 60 s interval
+- **Simple to run**: double-click and go; single-screen UI, tray resident, closing the window keeps it logging; runs on the .NET Framework 4.x that ships with Win10/11, zero third-party libraries
 - **Portable**: data lives next to the exe; copy the folder to another PC and keep going
 - **Bilingual**: UI, charts, tray menu and the HTML report switch instantly between 中文 and English
 - **Closing ≠ quitting**: the × button hides it to the tray and recording continues; exit from the tray menu
@@ -183,7 +199,7 @@ Its most practical use: **log full charge capacity over weeks after replacing a 
 | Sample table | Latest 200 samples, newest first; keeps the scroll position on refresh |
 | Tray icon | Colour by level (green / amber / red), a bolt while charging, a red "!" badge when the daily check finds an anomaly |
 | Level-jump alert | One notification when the level moves ≥ 8% within 15 min (max one per 30 min) — catches a drifting fuel gauge |
-| Daily check | Once a day at a configurable hour: health, jumps, 24 h capacity drop, temperature |
+| Daily check | Can be switched off; when on, runs once a day at the configured hour (health / jumps / 24 h capacity drop / temperature) |
 | CSV logging | Append-only UTF-8 (BOM) CSV, opens cleanly in Excel |
 | Export CSV | Save a copy, filtered by all / today / last 7 days / last 30 days |
 | Export report | Self-contained HTML: summary, battery parameters (incl. temperature), daily average/min full capacity, usage stats, automatic analysis, two inline SVG charts |
@@ -222,6 +238,7 @@ design=98998                                   # design capacity in mWh, auto-de
 lang=0                                         # 0 = Chinese, 1 = English
 datadir=C:\path\to\Data                        # data folder, user configurable
 checkhour=9                                    # hour of the daily check (0–23)
+checkenabled=1                                 # daily check switch: 1 on / 0 off
 lastcheck=2026-12-22                           # date of the last check (written by the app)
 ```
 
@@ -284,7 +301,7 @@ A freshly installed aftermarket pack usually reports **full charge capacity = de
 
 ### Changelog
 
-- **v1.2.0**: temperature logging, level-jump alerts, tray icon reflecting level/charging/anomaly, time-ranged export, daily average/min capacity table in the report, daily check with configurable hour; responsive window sizing and wrapping footer controls; fixed leaked ToolTips / tray menu / WMI collections, silent data loss on write failure, duplicate startup load; UI refresh now reads only the file tail and caches the row count
+- **v1.2.0**: temperature logging, level-jump alerts, tray icon reflecting level/charging/anomaly, time-ranged export, daily average/min capacity table in the report, togglable daily check with configurable hour; responsive window sizing and wrapping footer controls; fixed leaked ToolTips / tray menu / WMI collections, silent data loss on write failure, duplicate startup load, and the "close button needs two clicks" bug; UI refresh now reads only the file tail and caches the row count
 - **v1.1.0**: multi-file project, bilingual UI, configurable data folder, HTML report, portable layout
 - **v1.0.0**: first single-file release
 

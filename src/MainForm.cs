@@ -20,10 +20,10 @@ namespace BatteryWatch
 
         private Label _capPercent, _capState, _capPower, _capCap, _capTemp, _capEta;
         private Label _lblPercent, _lblState, _lblPower, _lblCap, _lblTempValue, _lblEta;
-        private Label _lblInterval, _lblDataDirTitle, _lblFooter, _capLang, _capCheckHour, _capRange;
+        private Label _lblInterval, _lblDataDirTitle, _lblFooter, _capLang, _capRange;
         private Label _lblDataDir;
         private NumericUpDown _numInterval;
-        private CheckBox _chkAutoStart;
+        private CheckBox _chkAutoStart, _chkCheck;
         private ComboBox _cmbLang, _cmbCheckHour, _cmbRange;
         private Button _btnNow, _btnRefresh, _btnExportCsv, _btnExportReport, _btnOpenFolder, _btnChangeDir, _btnCheckNow;
 
@@ -237,8 +237,12 @@ namespace BatteryWatch
             _cmbLang.SelectedIndexChanged += LanguageChanged;
             row1.Controls.Add(_cmbLang);
 
-            _capCheckHour = MakeCaption("每日体检");
-            row1.Controls.Add(_capCheckHour);
+            _chkCheck = new CheckBox();
+            _chkCheck.AutoSize = true;
+            _chkCheck.Margin = new Padding(0, 5, 8, 0);
+            _chkCheck.Checked = Config.Current.CheckEnabled;
+            _chkCheck.CheckedChanged += CheckEnabledChanged;
+            row1.Controls.Add(_chkCheck);
 
             _cmbCheckHour = new ComboBox();
             _cmbCheckHour.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -248,6 +252,7 @@ namespace BatteryWatch
             int selHour = Math.Max(0, Math.Min(23, Config.Current.CheckHour));
             _cmbCheckHour.SelectedIndex = selHour;
             _cmbCheckHour.SelectedIndexChanged += CheckHourChanged;
+            _cmbCheckHour.Enabled = Config.Current.CheckEnabled;
             row1.Controls.Add(_cmbCheckHour);
 
             _lblDataDirTitle = MakeCaption("数据目录");
@@ -414,7 +419,7 @@ namespace BatteryWatch
             _lblInterval.Text = Lang.T("lbl.interval");
             _chkAutoStart.Text = Lang.T("lbl.autostart");
             _capLang.Text = Lang.T("lbl.lang");
-            _capCheckHour.Text = Lang.T("lbl.checkHour");
+            _chkCheck.Text = Lang.T("lbl.checkHour");
             _capRange.Text = Lang.T("lbl.range");
             _lblDataDirTitle.Text = Lang.T("lbl.datadir");
             _btnChangeDir.Text = Lang.T("btn.changeDir");
@@ -554,10 +559,11 @@ namespace BatteryWatch
 
             if (manual && Visible) _lblFooter.Text = Lang.F("footer.saved", s.Time.ToString("HH:mm:ss"));
 
-            // 每日体检：到了设定时刻且今天还没做，就做一次
+            // 每日体检：开关打开、到了设定时刻且今天还没做，就做一次
             DateTime now = DateTime.Now;
             string today = now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            if (now.Hour >= Config.Current.CheckHour && Config.Current.LastCheck != today)
+            if (Config.Current.CheckEnabled && now.Hour >= Config.Current.CheckHour
+                && Config.Current.LastCheck != today)
                 RunCheck(false);
 
             if (Visible && WindowState != FormWindowState.Minimized)
@@ -777,6 +783,30 @@ namespace BatteryWatch
             Config.Current.Save();
         }
 
+        /// <summary>每日体检开关：关掉后不再自动体检，并把托盘图标上的异常感叹号撤掉。</summary>
+        private void CheckEnabledChanged(object sender, EventArgs e)
+        {
+            if (_applyingLanguage) return;
+            bool on = _chkCheck.Checked;
+            Config.Current.CheckEnabled = on;
+            Config.Current.Save();
+            if (_cmbCheckHour != null) _cmbCheckHour.Enabled = on;
+
+            if (!on && _anomaly)
+            {
+                _anomaly = false;
+                _anomalyText = "";
+                _iconBucket = -2;                 // 逼一次重绘
+                if (_lastPercent >= 0 && _tray != null)
+                {
+                    Sample fake = new Sample();
+                    fake.Percent = _lastPercent;
+                    fake.Charging = _prev != null && _prev.Charging;
+                    UpdateTray(fake);
+                }
+            }
+        }
+
         private void LanguageChanged(object sender, EventArgs e)
         {
             if (_applyingLanguage) return;
@@ -959,7 +989,10 @@ namespace BatteryWatch
             if (!allowExit)
             {
                 e.Cancel = true;
-                ShowInTaskbar = false;
+                // 注意：这里绝对不能再改 ShowInTaskbar。
+                // 在可见窗口上改它会让 WinForms 销毁并重建窗口句柄，
+                // 正在处理的这次关闭请求就被打断，表现为“得点两次 × 才收进托盘”。
+                // Hide() 之后窗口本来就没有任务栏按钮，不需要额外处理。
                 Hide();
                 if (!_balloonShown)
                 {
