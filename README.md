@@ -2,7 +2,7 @@
 
 # BatteryWatch · 电池监控
 
-**一个的便携版 Windows 电池监控小工具**
+**一个便携版 Windows 电池监控小工具**
 **A portable battery monitor for Windows**
 
 [中文](#中文) &nbsp;|&nbsp; [English](#english)
