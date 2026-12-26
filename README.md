@@ -46,11 +46,11 @@ BatteryWatch 是一个**单文件、免安装、极轻量**的 Windows 电池监
 | 功能 | 说明 |
 | --- | --- |
 | 实时监控 | 电量 %、充电/放电状态、功率 W、电压 V、剩余/满充/设计容量、健康度、温度、预计充满或可用时间 |
-| 双曲线图 | 上：最近 24 小时电量曲线；下：最近 14 天满充容量曲线（观察电量计学习过程）；绘制前按窗口宽度抽稀，数据再多也不卡 |
+| 交互趋势图 | 单张大图可切换指标（电量 / 功率 / 电压 / 满充容量 / 剩余容量 / 温度）与加载范围（6 小时～全部）；横轴收紧到所选范围内的有效数据，纵轴按可见点最大/最小值自适应，电量图可右键切回固定 0–100%。工具条提供平移、框选缩放、数据光标、放大/缩小和重置，也支持滚轮缩放、拖动、底部滚动条和双击重置；带完整坐标轴标题、单位、刻度与网格，右键可存 PNG。绘制按像素抽稀，只在数据变化或交互时重绘 |
 | 记录表 | 最近 200 条样本，倒序显示，刷新时保持滚动位置 |
 | 托盘图标 | 按电量变色（绿 / 橙 / 红），充电时加闪电，体检异常时右上角加红色「!」 |
 | 电量跳变提醒 | 15 分钟内变化 ≥ 8% 弹一次提醒（30 分钟内不重复），用于发现电量计失准 |
-| 每日体检 | 可一键开关；开启后每天到设定时刻做一次自检（健康度 / 跳变 / 24 小时容量下降 / 温度），异常才升级为感叹号图标 |
+| 每日体检 | 可一键开关；开启后每天到设定时刻做一次自检。健康度与容量基线取中位数、温度至少 3 个采样点，避免单次 WMI 抖动误报；异常才升级为感叹号图标，结果显示在底部状态栏 |
 | CSV 记录 | 全程追加写入 UTF-8 BOM 的 CSV，Excel 直接打开不乱码 |
 | 导出 CSV | 另存一份数据副本，可选范围：全部 / 今天 / 近 7 天 / 近 30 天 |
 | 导出报告 | 自包含 HTML：概要、电池参数（含温度）、每日平均/最低满充容量、使用统计、自动分析结论、两张内联 SVG 曲线 |
@@ -123,7 +123,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1 -OutDir D:\portable\BatteryWa
 ```
 src\Program.cs     入口、单实例、命令行参数、托盘图标（按电量现画）
 src\MainForm.cs    主窗口、托盘菜单、双语切换、导出、每日体检、跳变提醒
-src\ChartPanel.cs  GDI+ 手绘双曲线（无图表库，按宽度抽稀）
+src\ChartPanel.cs  GDI+ 手绘交互趋势图（指标切换 / 缩放平移 / 十字光标，无图表库）
 src\Report.cs      HTML 报告生成（内联 CSS + SVG，含每日满充容量表）
 src\Battery.cs     WMI / GetSystemPowerStatus 读取电池（含温度）
 src\Store.cs       CSV 追加（带重试）、尾部读取、行数缓存、按范围导出
@@ -152,6 +152,7 @@ assets\app.ico     图标
 
 ### 更新日志
 
+- **v1.3.0**：图表升级为单张可交互趋势图，可切换电量/功率/电压/满充/剩余/温度与 6 小时～全部时间范围，支持滚轮缩放、拖动平移、底部滚动条、双击或按钮重置、十字光标逐点查看、右键另存 PNG；新增 MATLAB 风格工具条，可切换平移、框选缩放和数据光标，并提供放大、缩小与重置按钮；横轴收紧到所选加载深度内的有效数据，纵轴按可见点极值自动收紧，电量图可右键固定回 0–100%，修正滚动/拖动后时间窗边界跳动；坐标轴带标题、单位、刻度与网格，坐标边距按刻度文字和轴标题动态计算，修复窗口较矮时顶部/底部文字被遮；界面改为「菜单栏 + 分组设置 + 底部状态栏」的常规布局，设置项采用标签在上的对齐排列，数据目录使用只读路径框与明确的「更改目录」按钮，修复语言下拉与目录按钮被裁切、表格列被压窄的问题，图表选择会记忆；体检算法改用中位数基线与最少样本数（健康度取近 24h 中位数、容量衰减对比前后两段中位数、温度需 ≥3 点），跨长间隔的电量跳变与单次脏数据不再误报；CSV 解析对异常功率/电压做物理范围钳制；长周期图表按需加载并缓存，后台占用不变
 - **v1.2.0**：新增温度采集与展示、电量跳变提醒、托盘图标随电量/充电/异常变化、导出时间范围、报告「每日平均/最低满充容量」表、可开关的每日体检（时刻可设）；窗口尺寸按屏幕自适应、底部控件自动换行；修复 ToolTip / 托盘菜单 / WMI 集合未释放、写入失败静默丢数据、启动重复读盘、点两次 × 才能收进托盘等问题；界面刷新改为尾部读取 + 行数缓存
 - **v1.1.0**：多文件工程化重构，双语、可自定义数据目录、HTML 报告、便携运行
 - **v1.0.0**：首版单文件工具
@@ -195,11 +196,11 @@ If you ended up on a third-party pack for the same reason, this tool is probably
 | Feature | Description |
 | --- | --- |
 | Live readings | Charge %, state, power W, voltage V, remaining/full/design capacity, health, temperature, time to full or empty |
-| Two charts | Top: charge level for the last 24 h. Bottom: full charge capacity for the last 14 days. Decimated to the window width, so large logs stay smooth |
+| Interactive chart | One large chart switches metric (level / power / voltage / full capacity / remaining / temperature) and loading depth (6 h to all time). The X axis fits valid points in the selected depth, while the Y axis fits the visible min/max; level can be locked back to 0–100% from the context menu. A MATLAB-style toolbar provides pan, box zoom, data cursor, zoom in/out and reset; wheel zoom, dragging, a scrollbar and double-click reset are also supported. Axes include titles, units, ticks and grid, with right-click PNG export. Series are decimated to pixel width and repaint only on data change or interaction |
 | Sample table | Latest 200 samples, newest first; keeps the scroll position on refresh |
 | Tray icon | Colour by level (green / amber / red), a bolt while charging, a red "!" badge when the daily check finds an anomaly |
 | Level-jump alert | One notification when the level moves ≥ 8% within 15 min (max one per 30 min) — catches a drifting fuel gauge |
-| Daily check | Can be switched off; when on, runs once a day at the configured hour (health / jumps / 24 h capacity drop / temperature) |
+| Daily check | Can be switched off; when on, runs once a day at the configured hour. Health and capacity baselines use medians and temperature needs at least 3 readings, so a single bad WMI sample does not raise a false alarm; the result sits in the status bar |
 | CSV logging | Append-only UTF-8 (BOM) CSV, opens cleanly in Excel |
 | Export CSV | Save a copy, filtered by all / today / last 7 days / last 30 days |
 | Export report | Self-contained HTML: summary, battery parameters (incl. temperature), daily average/min full capacity, usage stats, automatic analysis, two inline SVG charts |
@@ -272,7 +273,7 @@ Output: `bin\BatteryWatch.exe`.
 ```
 src\Program.cs     entry point, single instance, CLI switches, dynamically drawn tray icon
 src\MainForm.cs    main window, tray menu, language switching, exports, daily check, jump alert
-src\ChartPanel.cs  hand-drawn twin charts with GDI+ (no chart library, width-based decimation)
+src\ChartPanel.cs  interactive GDI+ trend chart (metric switch, zoom/pan, crosshair; no chart library)
 src\Report.cs      HTML report generator (inline CSS + SVG, daily capacity table)
 src\Battery.cs     battery readings via WMI / GetSystemPowerStatus (incl. temperature)
 src\Store.cs       CSV append with retry, tail reader, row-count cache, ranged export
@@ -301,6 +302,7 @@ A freshly installed aftermarket pack usually reports **full charge capacity = de
 
 ### Changelog
 
+- **v1.3.0**: one large interactive chart with switchable metric (level/power/voltage/full/remaining/temperature) and range (6 h to all time), wheel zoom, drag pan, a scrollbar, double-click/button reset, crosshair point readout and right-click PNG save; added a MATLAB-style toolbar for pan, box zoom, data cursor, zoom in/out and reset; the X axis now fits valid data within the selected loading depth and the Y axis fits visible extrema, with an optional 0–100% lock for the level chart, fixing boundary jumps while scrolling or dragging; axes include titles, units, ticks and grid, with label-aware margins so edge ticks and axis titles are not clipped in short windows; UI reorganised into a menu bar, aligned grouped settings and a bottom status bar, with a read-only folder field and an explicit "Change folder" button, fixing clipped language/folder controls and squeezed grid columns; the chart selection is remembered; the daily check now uses median baselines and minimum sample counts (24 h median health, before/after median capacity comparison, ≥3 temperature points), and ignores jumps across long gaps and single corrupt readings; impossible power/voltage values from CSV are clamped; long-range chart data loads on demand and is cached, so background cost stays unchanged
 - **v1.2.0**: temperature logging, level-jump alerts, tray icon reflecting level/charging/anomaly, time-ranged export, daily average/min capacity table in the report, togglable daily check with configurable hour; responsive window sizing and wrapping footer controls; fixed leaked ToolTips / tray menu / WMI collections, silent data loss on write failure, duplicate startup load, and the "close button needs two clicks" bug; UI refresh now reads only the file tail and caches the row count
 - **v1.1.0**: multi-file project, bilingual UI, configurable data folder, HTML report, portable layout
 - **v1.0.0**: first single-file release

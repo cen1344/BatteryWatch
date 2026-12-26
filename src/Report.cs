@@ -10,7 +10,7 @@ namespace BatteryWatch
     /// <summary>把记录导出成一份自包含的 HTML 报告（纯 CSS + 内联 SVG，不依赖网络）。</summary>
     internal static class Report
     {
-        public const string Version = "1.2.0";
+        public const string Version = "1.3.0";
 
         public static void Generate(string path)
         {
@@ -52,7 +52,26 @@ namespace BatteryWatch
                 return b.ToString();
             }
 
-            double health = last.Full > 0 ? last.Full * 100.0 / design : 0;
+            // 健康度用近 24h 满充容量的中位数，避免单次 WMI 抖动把结论带偏；样本不足才用最后一点
+            double healthFcc = 0;
+            List<double> fccDay = new List<double>();
+            DateTime healthFrom = last.Time.AddHours(-24);
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].Time >= healthFrom && all[i].Full > 0)
+                    fccDay.Add(all[i].Full);
+            }
+            if (fccDay.Count >= 5)
+            {
+                fccDay.Sort();
+                int n = fccDay.Count;
+                healthFcc = n % 2 == 1 ? fccDay[n / 2] : (fccDay[n / 2 - 1] + fccDay[n / 2]) / 2.0;
+            }
+            else if (last.Full > 0)
+            {
+                healthFcc = last.Full;
+            }
+            double health = healthFcc > 0 ? healthFcc * 100.0 / design : 0;
             double days = Math.Max(0, (last.Time - first.Time).TotalDays);
 
             // ---------- 概要 ----------
@@ -201,18 +220,26 @@ namespace BatteryWatch
             }
             if (jumps > 0) list.Add(Lang.F("analysis.jumps", jumps, worstFrom, worstTo));
 
-            // 24 小时内满充容量异常下降
+            // 24 小时内满充容量异常下降：单调队列维护滚动窗口最大值，O(n) 完成
             double worstDrop = 0;
+            LinkedList<KeyValuePair<DateTime, int>> deque = new LinkedList<KeyValuePair<DateTime, int>>();
             for (int i = 0; i < all.Count; i++)
             {
-                if (all[i].Full <= 0) continue;
-                for (int j = i + 1; j < all.Count; j++)
+                Sample cur = all[i];
+                if (cur.Full <= 0) continue;
+
+                while (deque.Count > 0 && (cur.Time - deque.First.Value.Key).TotalHours > 24)
+                    deque.RemoveFirst();
+
+                if (deque.Count > 0)
                 {
-                    if ((all[j].Time - all[i].Time).TotalHours > 24) break;
-                    if (all[j].Full <= 0) continue;
-                    double drop = (all[i].Full - all[j].Full) / 1000.0;
+                    double drop = (deque.First.Value.Value - cur.Full) / 1000.0;
                     if (drop > worstDrop) worstDrop = drop;
                 }
+
+                while (deque.Count > 0 && deque.Last.Value.Value <= cur.Full)
+                    deque.RemoveLast();
+                deque.AddLast(new KeyValuePair<DateTime, int>(cur.Time, cur.Full));
             }
             if (worstDrop > design * 0.05 / 1000.0)
                 list.Add(Lang.F("analysis.drop", worstDrop));

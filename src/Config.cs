@@ -16,6 +16,13 @@ namespace BatteryWatch
         public string LastCheck = "";     // 最近一次体检日期 yyyy-MM-dd
         public bool CheckEnabled = true;  // 每日体检开关
 
+        // 两张图表各自的指标与时间范围（0=6h 1=24h 2=7d 3=30d 4=全部）
+        public int Chart1Metric = 0;
+        public int Chart1Range = 1;
+        public int Chart2Metric = 3;
+        public int Chart2Range = 3;
+        public bool PctFixed;           // 电量图是否固定 0–100%（默认自动收紧）
+
         public static Config Current = new Config();
         public static string Root = "";
         public static string SettingsPath = "";
@@ -135,6 +142,26 @@ namespace BatteryWatch
                             if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n))
                                 c.CheckEnabled = n != 0;
                             break;
+                        case "m1":
+                            if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n >= 0 && n <= 5)
+                                c.Chart1Metric = n;
+                            break;
+                        case "r1":
+                            if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n >= 0 && n <= 4)
+                                c.Chart1Range = n;
+                            break;
+                        case "m2":
+                            if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n >= 0 && n <= 5)
+                                c.Chart2Metric = n;
+                            break;
+                        case "r2":
+                            if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && n >= 0 && n <= 4)
+                                c.Chart2Range = n;
+                            break;
+                        case "pctfixed":
+                            if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n))
+                                c.PctFixed = n != 0;
+                            break;
                     }
                 }
             }
@@ -155,6 +182,11 @@ namespace BatteryWatch
                 sb.AppendLine("checkhour=" + CheckHour.ToString(CultureInfo.InvariantCulture));
                 sb.AppendLine("checkenabled=" + (CheckEnabled ? "1" : "0"));
                 sb.AppendLine("lastcheck=" + LastCheck);
+                sb.AppendLine("m1=" + Chart1Metric.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("r1=" + Chart1Range.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("m2=" + Chart2Metric.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("r2=" + Chart2Range.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("pctfixed=" + (PctFixed ? "1" : "0"));
                 File.WriteAllText(SettingsPath, sb.ToString(), new UTF8Encoding(false));
             }
             catch { }

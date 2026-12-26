@@ -261,6 +261,9 @@ namespace BatteryWatch
             s.Design = ParseInt(p[6], 0);
             s.Rate = ParseInt(p[7], 0);
             s.Voltage = ParseInt(p[8], 0);
+            // 固件偶发 int 极值/乱码（如 -2147483648 mW），按物理上限钳掉，避免图表被拉飞
+            if (s.Rate < -1000000 || s.Rate > 1000000) s.Rate = 0;   // >1000 W 不可能是本机
+            if (s.Voltage < 0 || s.Voltage > 100000) s.Voltage = 0;  // >100 V 非法
             if (p.Length > 10)                       // 旧文件只有 10 列，温度留空
             {
                 double d;

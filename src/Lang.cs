@@ -44,7 +44,7 @@ namespace BatteryWatch
 
             // ---------- 控件 ----------
             Zh["lbl.interval"] = "采样间隔(秒)"; En["lbl.interval"] = "Interval (s)";
-            Zh["lbl.autostart"] = "开机自启"; En["lbl.autostart"] = "Start with Windows";
+            Zh["lbl.autostart"] = "开机自启"; En["lbl.autostart"] = "Autostart";
             Zh["lbl.lang"] = "语言"; En["lbl.lang"] = "Language";
             Zh["lbl.datadir"] = "数据目录"; En["lbl.datadir"] = "Data folder";
 
@@ -53,7 +53,7 @@ namespace BatteryWatch
             Zh["btn.exportCsv"] = "导出 CSV"; En["btn.exportCsv"] = "Export CSV";
             Zh["btn.exportReport"] = "导出报告"; En["btn.exportReport"] = "Export report";
             Zh["btn.openFolder"] = "打开目录"; En["btn.openFolder"] = "Open folder";
-            Zh["btn.changeDir"] = "更改…"; En["btn.changeDir"] = "Change…";
+            Zh["btn.changeDir"] = "更改目录…"; En["btn.changeDir"] = "Change folder…";
 
             Zh["col.time"] = "时间"; En["col.time"] = "Time";
             Zh["col.percent"] = "电量"; En["col.percent"] = "Level";
@@ -71,6 +71,8 @@ namespace BatteryWatch
             En["chart.capacity"] = "Full charge capacity Wh (last 14 days)";
             Zh["chart.empty"] = "暂无数据，开始记录后会显示曲线";
             En["chart.empty"] = "No data yet — the chart appears once recording starts";
+            Zh["chart.emptyRange"] = "当前时间范围内没有数据，可放大范围或双击重置视图";
+            En["chart.emptyRange"] = "No points in this range — widen it or double-click to reset";
 
             // ---------- 底栏 / 提示 ----------
             Zh["footer.count"] = "共 {0} 条记录";
@@ -181,6 +183,8 @@ namespace BatteryWatch
             Zh["range.month"] = "近 30 天"; En["range.month"] = "Last 30 days";
             Zh["lbl.checkHour"] = "每日体检"; En["lbl.checkHour"] = "Daily check";
             Zh["lbl.checkHourUnit"] = "点"; En["lbl.checkHourUnit"] = "h";
+            Zh["lbl.enable"] = "启用"; En["lbl.enable"] = "Enabled";
+            Zh["lbl.checkTime"] = "体检时刻"; En["lbl.checkTime"] = "Check time";
             Zh["btn.checkNow"] = "立即体检"; En["btn.checkNow"] = "Check now";
             Zh["report.temp"] = "温度范围"; En["report.temp"] = "Temperature range";
             Zh["report.tempAvg"] = "平均温度"; En["report.tempAvg"] = "Avg temperature";
@@ -218,6 +222,71 @@ namespace BatteryWatch
             En["anomaly.drop"] = "full capacity fell {0:0.0} Wh in 24 h";
             Zh["anomaly.temp"] = "温度 {0:0.0} ℃ 异常";
             En["anomaly.temp"] = "temperature {0:0.0} ℃ is abnormal";
+            Zh["anomaly.noData"] = "样本不足，暂无法判断（至少需要几条记录）。";
+            En["anomaly.noData"] = "Not enough samples to judge yet.";
+
+            // ---------- v1.3：菜单 / 分组 / 交互图表 / 状态栏 / 关于 ----------
+            Zh["menu.file"] = "文件(&F)"; En["menu.file"] = "&File";
+            Zh["menu.data"] = "数据(&D)"; En["menu.data"] = "&Data";
+            Zh["menu.settings"] = "设置(&S)"; En["menu.settings"] = "&Settings";
+            Zh["menu.help"] = "帮助(&H)"; En["menu.help"] = "&Help";
+            Zh["menu.about"] = "关于 BatteryWatch"; En["menu.about"] = "About BatteryWatch";
+
+            Zh["group.general"] = "常规"; En["group.general"] = "General";
+            Zh["group.check"] = "每日体检"; En["group.check"] = "Daily check";
+            Zh["group.data"] = "数据"; En["group.data"] = "Data";
+
+            Zh["chart.metric"] = "指标"; En["chart.metric"] = "Metric";
+            Zh["chart.range"] = "范围"; En["chart.range"] = "Range";
+            Zh["chart.reset"] = "重置视图"; En["chart.reset"] = "Reset view";
+            Zh["chart.xTime"] = "时间"; En["chart.xTime"] = "Time";
+            Zh["chart.y.pct"] = "电量 (%)"; En["chart.y.pct"] = "Level (%)";
+            Zh["chart.y.power"] = "功率 (W)"; En["chart.y.power"] = "Power (W)";
+            Zh["chart.y.volt"] = "电压 (V)"; En["chart.y.volt"] = "Voltage (V)";
+            Zh["chart.y.full"] = "满充容量 (Wh)"; En["chart.y.full"] = "Full capacity (Wh)";
+            Zh["chart.y.left"] = "剩余容量 (Wh)"; En["chart.y.left"] = "Remaining (Wh)";
+            Zh["chart.y.temp"] = "温度 (℃)"; En["chart.y.temp"] = "Temperature (℃)";
+            Zh["chart.savePng"] = "保存为 PNG…"; En["chart.savePng"] = "Save as PNG…";
+            Zh["chart.copy"] = "复制图表"; En["chart.copy"] = "Copy chart";
+            Zh["chart.copied"] = "图表已复制到剪贴板"; En["chart.copied"] = "Chart copied to clipboard";
+            Zh["chart.hint"] = "滚轮缩放；可平移、框选或查看数据点；双击重置";
+            En["chart.hint"] = "Wheel zoom; pan, box zoom or data cursor; double-click reset";
+            Zh["chart.noTemp"] = "该电池未上报温度，无法绘制温度曲线";
+            En["chart.noTemp"] = "This battery does not report temperature";
+            Zh["chart.tipMetric"] = "选择图表显示的指标：电量、功率、电压、满充/剩余容量或温度";
+            En["chart.tipMetric"] = "Series: level, power, voltage, full/remaining capacity or temperature";
+            Zh["chart.tipRange"] = "选择加载深度；图内可滚轮缩放，并用工具栏平移、框选或查看数据点";
+            En["chart.tipRange"] = "Loading depth; wheel zoom and use the toolbar to pan, box zoom or inspect points";
+            Zh["chart.toolZoomIn"] = "放大"; En["chart.toolZoomIn"] = "Zoom in";
+            Zh["chart.toolZoomOut"] = "缩小"; En["chart.toolZoomOut"] = "Zoom out";
+            Zh["chart.toolPan"] = "平移"; En["chart.toolPan"] = "Pan";
+            Zh["chart.toolBox"] = "框选缩放"; En["chart.toolBox"] = "Zoom box";
+            Zh["chart.toolCursor"] = "数据光标"; En["chart.toolCursor"] = "Data cursor";
+            Zh["chart.lockPct"] = "电量固定 0–100%"; En["chart.lockPct"] = "Lock level to 0–100%";
+            Zh["chart.powerZero"] = "0 W"; En["chart.powerZero"] = "0 W";
+
+            Zh["metric.pct"] = "电量 %"; En["metric.pct"] = "Level %";
+            Zh["metric.power"] = "功率 W"; En["metric.power"] = "Power W";
+            Zh["metric.volt"] = "电压 V"; En["metric.volt"] = "Voltage V";
+            Zh["metric.full"] = "满充容量 Wh"; En["metric.full"] = "Full cap Wh";
+            Zh["metric.left"] = "剩余容量 Wh"; En["metric.left"] = "Remaining Wh";
+            Zh["metric.temp"] = "温度 ℃"; En["metric.temp"] = "Temp ℃";
+
+            Zh["range.h6"] = "近 6 小时"; En["range.h6"] = "Last 6 h";
+            Zh["range.h24"] = "近 24 小时"; En["range.h24"] = "Last 24 h";
+            Zh["range.h7"] = "近 7 天"; En["range.h7"] = "Last 7 d";
+            Zh["range.h30"] = "近 30 天"; En["range.h30"] = "Last 30 d";
+
+            Zh["status.never"] = "尚未体检"; En["status.never"] = "No check yet";
+            Zh["status.checkOk"] = "体检 {0} · 正常"; En["status.checkOk"] = "Check {0} · OK";
+            Zh["status.checkWarn"] = "体检 {0} · {1}"; En["status.checkWarn"] = "Check {0} · {1}";
+            Zh["status.running"] = "后台记录中"; En["status.running"] = "Recording in background";
+
+            Zh["about.body"] = "超小体积、免安装的 Windows 电池监控工具。\r\n数据只保存在本机，不联网、不上传。\r\n\r\n为第三方电池用户而做：看清满充容量、功率与温度的长期变化。";
+            En["about.body"] = "A tiny portable battery monitor for Windows.\r\nAll data stays local — no network, no upload.\r\n\r\nMade for third-party battery users: track capacity, power and temperature over time.";
+            Zh["about.version"] = "版本"; En["about.version"] = "Version";
+            Zh["about.ok"] = "确定"; En["about.ok"] = "OK";
+            Zh["dlg.pngFilter"] = "PNG 图片 (*.png)|*.png"; En["dlg.pngFilter"] = "PNG image (*.png)|*.png";
         }
     }
 }
